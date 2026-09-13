@@ -1,0 +1,563 @@
+{
+  "meta": {
+    "project": "LegalScan AI",
+    "source": "The Legal Metrology (Packaged Commodities) Rules, 2011",
+    "amendments": "Includes amendments up to GSR 226(E) dated 28.03.2022",
+    "scope": "Core validation of mandatory declarations under Rule 6, exemptions under Rule 26, Rule 13 unit validation, and selected special declarations.",
+    "disclaimer": "This configuration is not exhaustive of all commodity-specific requirements under Rules 14-17 and other applicable laws. Commodity-specific rules should be added as separate rule modules."
+  },
+
+  "compliance_status": {
+    "COMPLIANT": "All applicable declarations and validation checks pass.",
+    "VIOLATION": "One or more applicable requirements fail.",
+    "REVIEW_REQUIRED": "OCR or contextual information is insufficient for automatic determination."
+  },
+
+  "mandatory_fields": [
+    {
+      "field_id": "manufacturer_name_address",
+      "label": "Manufacturer/Packer/Importer Name & Address",
+      "rule_ref": "Rule 6(1)(a)",
+      "required": true,
+      "aliases": [
+        "Manufactured by",
+        "Mfd. by",
+        "Manufactured for",
+        "Packed by",
+        "Packed for",
+        "Imported by",
+        "Marketed by",
+        "Manufactured & Placed By",
+        "Mfg. by"
+      ],
+      "validation": {
+        "type": "text_and_address",
+        "required_components": [
+          "name",
+          "address"
+        ],
+        "recommended_components": [
+          "PIN code"
+        ]
+      },
+      "checks": [
+        "declaration_present",
+        "name_present",
+        "address_present"
+      ],
+      "notes": "Where applicable, the required manufacturer, packer or importer identification and address must be declared."
+    },
+
+    {
+      "field_id": "country_of_origin",
+      "label": "Country of Origin",
+      "rule_ref": "Rule 6(1)(aa)",
+      "required": "conditional",
+      "condition": "Required for imported products.",
+      "aliases": [
+        "Country of Origin",
+        "Made in",
+        "Manufactured in",
+        "Product of",
+        "Origin:"
+      ],
+      "validation": {
+        "type": "country_name"
+      },
+      "checks": [
+        "declaration_present",
+        "country_identifiable"
+      ]
+    },
+
+    {
+      "field_id": "commodity_name",
+      "label": "Common or Generic Name of Commodity",
+      "rule_ref": "Rule 6(1)(b)",
+      "required": true,
+      "aliases": [
+        "Product",
+        "Product Name",
+        "Item",
+        "Description",
+        "Brand Name"
+      ],
+      "validation": {
+        "type": "text",
+        "minimum_length": 2
+      },
+      "checks": [
+        "declaration_present",
+        "meaningful_product_description"
+      ],
+      "notes": "For packages containing multiple products, applicable names and quantities should be declared."
+    },
+
+    {
+      "field_id": "net_quantity",
+      "label": "Net Quantity",
+      "rule_ref": "Rule 6(1)(c) + Rule 13",
+      "required": true,
+      "aliases": [
+        "Net Wt",
+        "Net Weight",
+        "Net Qty",
+        "Net Quantity",
+        "Net Volume",
+        "Net Content"
+      ],
+      "pattern": "\\b\\d+(?:\\.\\d+)?\\s*(mg|g|gm|kg|ml|l|litre|litres|gram|grams|kilogram|kilograms)\\b",
+      "validation": {
+        "type": "quantity",
+        "require_numeric_value": true,
+        "require_unit": true,
+        "allowed_units": [
+          "mg",
+          "g",
+          "gm",
+          "kg",
+          "ml",
+          "l",
+          "litre",
+          "litres"
+        ],
+        "unit_validation_ref": "unit_validation"
+      },
+      "checks": [
+        "declaration_present",
+        "numeric_value_present",
+        "unit_present",
+        "unit_appropriate",
+        "rule_13_unit_validation"
+      ]
+    },
+
+    {
+      "field_id": "manufacturing_date",
+      "label": "Month and Year of Manufacture/Packing",
+      "rule_ref": "Rule 6(1)(d)",
+      "required": "conditional",
+      "condition": "Applicable unless an exemption applies.",
+      "aliases": [
+        "Mfg Date",
+        "Mfd",
+        "Mfg",
+        "Manufactured on",
+        "Manufacturing Date",
+        "Packing Date",
+        "Packed on",
+        "Pkd",
+        "PKD"
+      ],
+      "pattern": "\\b(?:0[1-9]|1[0-2])[/\\-.]?\\d{2,4}\\b",
+      "validation": {
+        "type": "month_year"
+      },
+      "checks": [
+        "declaration_present",
+        "valid_date_format"
+      ],
+      "exemptions": [
+        "bidi",
+        "incense_sticks",
+        "specified_LPG_cylinders"
+      ]
+    },
+
+    {
+      "field_id": "best_before_or_expiry",
+      "label": "Best Before / Use By / Expiry",
+      "rule_ref": "Rule 6(1)(da)",
+      "required": "conditional",
+      "condition": "Applicable to commodities where the product may become unfit for human consumption or otherwise become unsuitable over time.",
+      "aliases": [
+        "Best Before",
+        "Best Before End",
+        "Use By",
+        "Expiry Date",
+        "Expiry",
+        "Exp",
+        "EXP"
+      ],
+      "pattern": "\\b(?:\\d{1,2}[/\\-.])?(?:0[1-9]|1[0-2])[/\\-.]?\\d{2,4}\\b",
+      "validation": {
+        "type": "date_or_month_year",
+        "accept_month_year": true,
+        "accept_full_date": true
+      },
+      "checks": [
+        "declaration_present",
+        "valid_date_format"
+      ]
+    },
+
+    {
+      "field_id": "mrp",
+      "label": "Maximum Retail Price (MRP)",
+      "rule_ref": "Rule 6(1)(e)",
+      "required": "conditional",
+      "condition": "Applicable unless a specific exemption or special statutory pricing provision applies.",
+      "aliases": [
+        "MRP",
+        "M.R.P.",
+        "Max Retail Price",
+        "Maximum Retail Price"
+      ],
+      "pattern": "(MRP|M\\.R\\.P\\.?|Max(?:imum)?\\.?\\s*Retail\\s*Price)\\s*(Rs\\.?|₹)?\\s*\\d+(?:\\.\\d{1,2})?",
+      "validation": {
+        "type": "price",
+        "numeric_value_required": true,
+        "tax_statement": {
+          "expected": true,
+          "accepted_patterns": [
+            "inclusive of all taxes",
+            "incl. of all taxes",
+            "incl. all taxes",
+            "inclusive all taxes"
+          ]
+        }
+      },
+      "checks": [
+        "declaration_present",
+        "price_present",
+        "valid_numeric_price",
+        "tax_inclusion_statement"
+      ],
+      "special_cases": [
+        "alcoholic_beverages",
+        "essential_commodities_with_government_fixed_price"
+      ],
+      "exemptions": [
+        "bidi",
+        "specified_price_controlled_LPG_cylinders"
+      ]
+    },
+
+    {
+      "field_id": "unit_sale_price",
+      "label": "Unit Sale Price",
+      "rule_ref": "Rule 6(11)",
+      "required": "conditional",
+      "condition": "Applicable where required; not required where retail sale price is equal to unit sale price.",
+      "aliases": [
+        "Unit Price",
+        "Unit Sale Price",
+        "Price per unit",
+        "Rs/g",
+        "Rs/kg",
+        "Rs/ml",
+        "Rs/l",
+        "Rs per kg",
+        "Rs per litre"
+      ],
+      "pattern": "(Rs\\.?|₹)\\s*\\d+(?:\\.\\d{1,2})?\\s*(per|/)\\s*(g|kg|mg|ml|l|litre|number|unit)",
+      "validation": {
+        "type": "unit_price",
+        "numeric_value_required": true,
+        "unit_required": true
+      },
+      "checks": [
+        "declaration_present",
+        "price_present",
+        "unit_present"
+      ],
+      "special_cases": [
+        "alcoholic_beverages",
+        "retail_price_equals_unit_sale_price"
+      ]
+    },
+
+    {
+      "field_id": "consumer_care",
+      "label": "Consumer Care Details",
+      "rule_ref": "Rule 6(2)",
+      "required": true,
+      "aliases": [
+        "Consumer Care",
+        "Consumer Care Details",
+        "For Complaints",
+        "Customer Care",
+        "Customer Service",
+        "Contact"
+      ],
+      "validation": {
+        "type": "contact",
+        "components": {
+          "name": "recommended",
+          "address": "recommended",
+          "phone": "required",
+          "email": "recommended"
+        },
+        "phone_pattern": "(\\+?91[\\-\\s]?)?[6-9]\\d{9}",
+        "email_pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      },
+      "checks": [
+        "declaration_present",
+        "contact_number_present"
+      ]
+    }
+  ],
+
+  "unit_validation": {
+    "enabled": true,
+    "rule_ref": "Rule 13",
+    "purpose": "Validate that the net quantity is expressed using the prescribed unit and format based on the quantity.",
+
+    "mass": {
+      "less_than_1_kg": {
+        "threshold": 1,
+        "threshold_unit": "kg",
+        "required_unit": "g"
+      },
+      "equal_or_more_than_1_kg": {
+        "threshold": 1,
+        "threshold_unit": "kg",
+        "required_unit": "kg",
+        "allowed_fraction_units": [
+          "g"
+        ]
+      }
+    },
+
+    "length": {
+      "less_than_1_m": {
+        "threshold": 1,
+        "threshold_unit": "m",
+        "required_unit": "cm"
+      },
+      "equal_or_more_than_1_m": {
+        "threshold": 1,
+        "threshold_unit": "m",
+        "required_unit": "m",
+        "allowed_fraction_units": [
+          "cm"
+        ]
+      }
+    },
+
+    "area": {
+      "less_than_1_square_metre": {
+        "threshold": 1,
+        "threshold_unit": "m2",
+        "required_unit": "dm2"
+      },
+      "equal_or_more_than_1_square_metre": {
+        "threshold": 1,
+        "threshold_unit": "m2",
+        "required_unit": "m2"
+      }
+    },
+
+    "volume": {
+      "less_than_1_cubic_metre": {
+        "threshold": 1,
+        "threshold_unit": "m3",
+        "required_unit": "cm3"
+      },
+      "less_than_1_cubic_decimetre": {
+        "threshold": 1,
+        "threshold_unit": "dm3",
+        "required_unit": "cm3"
+      },
+      "less_than_1_litre": {
+        "threshold": 1,
+        "threshold_unit": "L",
+        "required_unit": "mL"
+      },
+      "equal_or_more_than_1_litre": {
+        "threshold": 1,
+        "threshold_unit": "L",
+        "required_unit": "L"
+      }
+    },
+
+    "number_items": {
+      "allowed_symbols": [
+        "N",
+        "U"
+      ],
+      "allowed_quantity_words": [
+        "number",
+        "unit",
+        "piece",
+        "pair",
+        "set"
+      ],
+      "prohibited_quantity_terms": [
+        "dozen",
+        "score",
+        "gross",
+        "great gross"
+      ]
+    },
+
+    "multiple_packages": {
+      "enabled": true,
+      "rule_ref": "Rule 13(6)",
+      "check": "For multiple packages of the same commodity within a pre-package, verify that the number of packages and quantity of each package are indicated.",
+      "example": "10 number x 10 gram"
+    },
+
+    "general_checks": [
+      "unit_present",
+      "unit_is_from_international_system",
+      "unit_matches_quantity_threshold",
+      "unit_is_not_prohibited",
+      "quantity_is_numeric",
+      "multiple_package_quantity_validation"
+    ]
+  },
+
+  "declaration_validation": {
+    "enabled": true,
+    "principle": "Detection of text alone does not constitute compliance.",
+    "validation_layers": [
+      "presence",
+      "value_extraction",
+      "format_validation",
+      "unit_validation",
+      "context_validation",
+      "rule_validation",
+      "exemption_validation"
+    ]
+  },
+
+  "misleading_or_non_standard_declaration_detection": {
+    "enabled": true,
+    "checks": [
+      {
+        "check_id": "incomplete_declaration",
+        "description": "Detect declarations missing required components such as value or unit."
+      },
+      {
+        "check_id": "invalid_unit",
+        "description": "Detect unsupported, prohibited or inappropriate quantity units."
+      },
+      {
+        "check_id": "unit_rule_13_violation",
+        "description": "Detect quantity declarations that do not use the prescribed unit based on the quantity threshold under Rule 13."
+      },
+      {
+        "check_id": "prohibited_quantity_expression",
+        "description": "Detect prohibited quantity expressions such as dozen, score, gross or great gross."
+      },
+      {
+        "check_id": "missing_quantity_unit",
+        "description": "Detect a numeric quantity declaration where the required unit or applicable quantity expression is missing."
+      },
+      {
+        "check_id": "misleading_quantity_declaration",
+        "description": "Detect quantity declarations that may be misleading, ambiguous or inconsistent."
+      },
+      {
+        "check_id": "invalid_format",
+        "description": "Detect declarations that do not follow the expected format."
+      },
+      {
+        "check_id": "ambiguous_text",
+        "description": "Flag declarations that OCR cannot confidently interpret."
+      },
+      {
+        "check_id": "conflicting_values",
+        "description": "Detect conflicting declarations, such as different MRP or quantity values in different locations."
+      },
+      {
+        "check_id": "missing_tax_statement",
+        "description": "Check applicable MRP tax-inclusion wording."
+      }
+    ]
+  },
+
+  "ocr_processing": {
+    "pipeline": [
+      "image_upload",
+      "image_preprocessing",
+      "ocr",
+      "text_normalization",
+      "field_extraction",
+      "bounding_box_capture",
+      "rule_engine_validation"
+    ],
+    "required_ocr_output": [
+      "text",
+      "confidence",
+      "bounding_box"
+    ]
+  },
+
+  "rule_engine": {
+    "evaluation_order": [
+      "identify_product_category",
+      "identify_import_status",
+      "identify_package_quantity",
+      "identify_applicable_exemptions",
+      "determine_required_declarations",
+      "extract_declarations",
+      "validate_declarations",
+      "perform_unit_validation",
+      "perform_special_declaration_checks",
+      "generate_violations",
+      "calculate_compliance_status"
+    ],
+
+    "violation_severity": {
+      "HIGH": "Mandatory declaration missing or major non-compliance detected.",
+      "MEDIUM": "Declaration present but format or unit requirement fails.",
+      "LOW": "Minor issue or insufficient information requiring review.",
+      "REVIEW_REQUIRED": "Automated system cannot reliably determine compliance."
+    }
+  },
+
+  "compliance_report": {
+    "enabled": true,
+    "formats": [
+      "PDF",
+      "editable"
+    ],
+    "include": [
+      "inspection_id",
+      "date_and_time",
+      "product_image",
+      "extracted_text",
+      "detected_declarations",
+      "applicable_rules",
+      "passed_checks",
+      "failed_checks",
+      "violations",
+      "violation_severity",
+      "evidence_images",
+      "overall_compliance_status"
+    ]
+  },
+
+  "inspection_repository": {
+    "enabled": true,
+    "store": [
+      "product_id",
+      "product_name",
+      "scan_date",
+      "inspector",
+      "images",
+      "ocr_text",
+      "compliance_result",
+      "violations",
+      "generated_report"
+    ]
+  },
+
+  "system_features": {
+    "image_upload": true,
+    "product_scanning": true,
+    "ocr_extraction": true,
+    "automated_rule_validation": true,
+    "violation_detection": true,
+    "evidence_attachment": true,
+    "pdf_report_generation": true,
+    "editable_report_generation": true,
+    "inspection_history": true,
+    "product_search": true,
+    "dashboard": true,
+    "role_based_access": true,
+    "secure_authentication": true
+  }
+}

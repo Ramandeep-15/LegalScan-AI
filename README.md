@@ -1,0 +1,1 @@
+# LegalScan-AI
