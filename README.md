@@ -1,1 +1,1 @@
-# LegalAI-Scan
+# LegalScan-AI
