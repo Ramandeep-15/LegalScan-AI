@@ -1,4 +1,4 @@
-from ocr import OCREngine
+from AI.ocr import OCREngine
 from RuleEngine import RuleEngine
 from ComplianceReport import ComplianceReport
 import json
