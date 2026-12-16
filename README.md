@@ -30,5 +30,4 @@ Inspectors, consumers, and businesses often have to manually check packaged good
 
 ## Team
 
-* **Team:** Team 6 Bits (`SW-27`)
-* **Contributors:** Raman Deep Kaur and team
+* **Team:** Team 6 Bits 
